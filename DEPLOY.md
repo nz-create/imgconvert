@@ -46,6 +46,24 @@
 
 另外请把 Dashboard 里的 Output Directory 从 `dist` 改为 `dist/client`。
 
+### 为什么产物里不再有 `_redirects`
+
+Workers Static Assets 不允许在 `_redirects` 中出现 `/* /index.html 200`，会判定为无限循环：
+
+```
+Invalid _redirects configuration:
+Line 1: Infinite loop detected in this rule. ... [code: 100324]
+```
+
+原因是该规则会把请求重写到 `/index.html`，而重写后的路径又会再次命中同一条规则。Workers 平台的正确做法是交给 `wrangler.toml` 的 `not_found_handling = "single-page-application"`，由平台层处理 SPA 回退。
+
+因此构建分两种模式：
+
+| 命令 | 产物 | 适用 |
+| --- | --- | --- |
+| `npm run build` | 不含 `_redirects` | Workers + Static Assets（默认，配合 `wrangler.toml`） |
+| `npm run build:pages` | 含 `_redirects` | Cloudflare Pages 或其它静态托管 |
+
 ---
 
 ## 方式二：Wrangler 直传（不接 Git）

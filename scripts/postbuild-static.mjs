@@ -46,11 +46,16 @@ html = html.replace(
 fs.writeFileSync(file, html, 'utf8');
 
 // SPA 回退
-fs.writeFileSync(
-  path.join(OUT, '_redirects'),
-  '/*    /index.html   200\n',
-  'utf8',
-);
+// Workers Static Assets 用 wrangler.toml 的 not_found_handling 处理回退，
+// 若同时存在 `/* /index.html 200` 规则会被判定为无限循环（错误码 100324）。
+// 因此仅当构建目标是 Cloudflare Pages 时才写出 _redirects。
+const redirectsFile = path.join(OUT, '_redirects');
+const targetIsPages = process.env.BUILD_TARGET === 'pages';
+if (targetIsPages) {
+  fs.writeFileSync(redirectsFile, '/*    /index.html   200\n', 'utf8');
+} else if (fs.existsSync(redirectsFile)) {
+  fs.unlinkSync(redirectsFile);
+}
 
 // 简易 favicon（内联 SVG），避免 404
 fs.writeFileSync(
@@ -64,6 +69,7 @@ fs.writeFileSync(
 
 const left = html.match(/\{\{[^}]+\}\}/g);
 console.log(
-  `[postbuild] 完成：占位符残留 ${left ? left.length : 0} 处，已生成 _redirects 与 favicon.svg`,
+  `[postbuild] 完成：占位符残留 ${left ? left.length : 0} 处，已生成 favicon.svg` +
+    (targetIsPages ? ' 与 _redirects（Pages 模式）' : '（Workers 模式，不写 _redirects）'),
 );
 if (left) console.log('[postbuild] 残留：', [...new Set(left)].join(', '));

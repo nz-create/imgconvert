@@ -9,7 +9,8 @@
     "build:client": "vite build && node scripts/postbuild-static.mjs",
     "typecheck": "tsc -p tsconfig.app.json",
     "lint": "eslint src",
-    "lint:eslint": "eslint src"
+    "lint:eslint": "eslint src",
+    "build:pages": "vite build && BUILD_TARGET=pages node scripts/postbuild-static.mjs"
   },
   "dependencies": {
     "@formkit/auto-animate": "^0.9.0",
