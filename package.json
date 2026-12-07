@@ -5,13 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "bash scripts/build.sh",
+    "build": "vite build && node scripts/postbuild-static.mjs",
+    "build:client": "vite build && node scripts/postbuild-static.mjs",
     "typecheck": "tsc -p tsconfig.app.json",
-    "lint": "node ./scripts/lint.js",
-    "lint:eslint": "eslint src",
-    "precommit": "npm run lint",
-    "prepare": "node scripts/setup-git-hooks.mjs",
-    "postinstall": "fullstack-cli action-plugin init"
+    "lint": "eslint src",
+    "lint:eslint": "eslint src"
   },
   "dependencies": {
     "@formkit/auto-animate": "^0.9.0",
