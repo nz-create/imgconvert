@@ -32,12 +32,28 @@
 
 ---
 
+## 关于 Deploy command（`npx wrangler deploy`）
+
+如果你的项目是 Workers + Static Assets，会在构建后执行 `npx wrangler deploy`。此时必须依靠包内的 `wrangler.toml`，否则会报：
+
+```
+✘ [ERROR] Cannot modify Vite config: could not find a supported defineConfig() call as the default export.
+```
+
+原因是 wrangler 检测到 Vite 项目后会尝试注入 `@cloudflare/vite-plugin`，而本项目的 `vite.config.ts` 使用的是 `@lark-apaas/coding-preset-vite-react` 包装过的 `defineConfig`，结构不标准，自动注入失败。
+
+包内 `wrangler.toml` 明示了 `assets.directory = "./dist/client"`，wrangler 会跳过 Vite 自动改造，直接发布静态资源，无需 Worker 脚本。同时把 `_redirects` 的等价能力交给 `not_found_handling = "single-page-application"`。
+
+另外请把 Dashboard 里的 Output Directory 从 `dist` 改为 `dist/client`。
+
+---
+
 ## 方式二：Wrangler 直传（不接 Git）
 
 ```bash
 npm install
 npm run build
-npx wrangler pages deploy dist/client --project-name=img-convert
+npx wrangler pages deploy dist/client --project-name=imgconvert
 ```
 
 适合只想快速上线、不想连仓库的场景。

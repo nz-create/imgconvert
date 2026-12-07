@@ -1,0 +1,9 @@
+# Cloudflare Workers 静态资源部署配置
+# 作用是让 wrangler 直接按下面的 assets.directory 发布静态文件，
+# 不再尝试自动改造 vite.config.ts（该文件由 @lark-apaas 预设包装，无法被自动注入插件）。
+
+name = "imgconvert"
+compatibility_date = "2026-12-01"
+
+# 纯静态托管，不需要 Worker 脚本
+assets = { directory = "./dist/client", not_found_handling = "single-page-application" }
